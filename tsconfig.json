@@ -5,6 +5,10 @@
     "lib": [
       "es2021"
     ],
+    "types": [
+      "bun",
+      "node"
+    ],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,

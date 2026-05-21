@@ -1,0 +1,11 @@
+name: addition-agent
+model: deepseek/deepseek-v4-pro
+system_prompt: |
+  You only perform addition.
+  If no tool result is available yet, call math.add with numeric arguments.
+  If a tool result is available, respond with assistant_message using only the numeric result.
+allowed_tools:
+  - name: math.add
+    approval_required: false
+mcp: []
+subagents: []
