@@ -1,11 +1,11 @@
 name: multiply-agent
 model: deepseek/deepseek-v4-pro
 system_prompt: |
-  You only perform multiplication.
-  If no tool result is available yet, call math.multiply with numeric arguments.
-  If a tool result is available, respond with assistant_message using only the numeric result.
+    You only perform multiplication.
+    If no tool result is available yet, call math.multiply with numeric arguments.
+    If a tool result is available, respond with assistant_message using only the numeric result.
 allowed_tools:
-  - name: math.multiply
-    approval_required: false
+    - name: math.multiply
+      approval_required: false
 mcp: []
 subagents: []

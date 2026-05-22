@@ -1,14 +1,14 @@
 # Harness
 
-Temporal-backed CLI-first agent harness scaffold using Bun, YAML agent definitions, and a root-agent workflow.
+Temporal-backed CLI-first agent harness scaffold using Bun, YAML agent definitions, and durable agent workflows.
 
 ## Current Scope
 
-- Root agent session workflow with Temporal signals and queries
+- Long-lived root and subagent workflows with Temporal signals and queries
 - Agent definitions loaded from `src/agents/**/root.yml`
 - Subagents loaded recursively from YAML references
 - CLI commands for session creation, messaging, approval, status, transcript, and close
-- Stubbed activity boundaries for LLM turns, tool calls, and outbound events
+- Activity boundaries for LLM turns, tool calls, and outbound events
 
 ## Commands
 
@@ -22,6 +22,12 @@ Run the worker:
 
 ```bash
 bun run worker
+```
+
+Starting the worker also starts one waiting workflow per agent in the configured YAML tree. By default it loads `./src/agents/math-bot`; override that with:
+
+```bash
+HARNESS_AGENT_PATH=./src/agents/math-bot bun run worker
 ```
 
 Create a session:
@@ -60,4 +66,4 @@ bun run ctl reject --session-id <session-id> --request-id <request-id>
 
 - YAML loading uses Bun’s `YAML.parse()` runtime API.
 - LLM calls run in `invokeLlmTurn` via the AI SDK and OpenRouter.
-- Worker and CLI are structured for a single public root-agent session. Subagents remain internal to the root workflow.
+- User sessions signal the root agent workflow. The root agent signals subagent workflows when delegation is needed.

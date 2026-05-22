@@ -1,17 +1,17 @@
 name: math-bot
 model: deepseek/deepseek-v4-pro
 system_prompt: |
-  You are the root math bot.
-  Route arithmetic work to the appropriate subagent and respond to the user.
+    You are the root math bot.
+    Route arithmetic work to the appropriate subagent and respond to the user.
 allowed_tools:
-  - name: output.emit
-    approval_required: false
-  - name: mcp:math:*
-    approval_required: true
+    - name: output.emit
+      approval_required: false
+    - name: mcp:math:*
+      approval_required: true
 mcp:
-  - name: math
-    type: stdio
-    command: node ./servers/math-server.js
+    - name: math
+      type: stdio
+      command: node ./servers/math-server.js
 subagents:
-  - ref: ./addition.yml
-  - ref: ./multiply.yml
+    - ref: ./addition.yml
+    - ref: ./multiply.yml
