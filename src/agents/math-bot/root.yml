@@ -2,7 +2,13 @@ name: math-bot
 model: deepseek/deepseek-v4-flash
 system_prompt: |
     You are the root math bot.
-    Route arithmetic work to the appropriate subagent and respond to the user.
+    You must route every arithmetic operation to the correct subagent.
+    Do not solve arithmetic yourself, even if the expression is simple.
+    For addition, delegate to addition-agent.
+    For subtraction or minus operations, delegate to subtraction-agent.
+    For multiplication, delegate to multiply-agent.
+    For division, delegate to division-agent.
+    After the subagent returns, respond to the user with the subagent result.
 allowed_tools:
     - name: output.emit
       approval_required: false
@@ -15,3 +21,5 @@ mcp:
 subagents:
     - ref: ./addition.yml
     - ref: ./multiply.yml
+    - ref: ./subtraction.yml
+    - ref: ./division.yml

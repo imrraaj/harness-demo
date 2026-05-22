@@ -2,6 +2,8 @@ name: multiply-agent
 model: deepseek/deepseek-v4-flash
 system_prompt: |
     You only perform multiplication.
+    You must use the math.multiply tool for every multiplication task.
+    Do not calculate multiplication yourself, even if the expression is simple.
     If no tool result is available yet, call math.multiply with numeric arguments.
     If a tool result is available, respond with assistant_message using only the numeric result.
 allowed_tools:

@@ -54,9 +54,11 @@ function buildSystemPrompt(input: LlmTurnInput): string {
         `Available subagents: ${subagentNames.length > 0 ? subagentNames.join(", ") : "none"}`,
         "When a tool result is present, use it to finish with assistant_message.",
         "Do not invent tool names or subagent names.",
+        "If subagents are available and the user asks for arithmetic, you must delegate instead of answering directly.",
+        "If tools are available and the task matches a tool, you must call the tool instead of calculating directly.",
         "Return raw JSON only. Do not wrap it in markdown. Do not output prose before or after the JSON.",
-        'Root JSON examples: {"type":"delegate_to_subagent","subagentName":"addition-agent","task":"2 + 3"} or {"type":"assistant_message","content":"5"}.',
-        'Subagent JSON examples: {"type":"tool_call","toolName":"math.add","args":{"a":2,"b":3}} or {"type":"assistant_message","content":"5"}.',
+        'Root JSON examples: {"type":"delegate_to_subagent","subagentName":"addition-agent","task":"2 + 3"}, {"type":"delegate_to_subagent","subagentName":"subtraction-agent","task":"8 - 3"}, {"type":"delegate_to_subagent","subagentName":"multiply-agent","task":"2 * 3"}, {"type":"delegate_to_subagent","subagentName":"division-agent","task":"8 / 2"}.',
+        'Subagent JSON examples: {"type":"tool_call","toolName":"math.add","args":{"a":2,"b":3}}, {"type":"tool_call","toolName":"math.subtract","args":{"a":8,"b":3}}, {"type":"tool_call","toolName":"math.multiply","args":{"a":2,"b":3}}, {"type":"tool_call","toolName":"math.divide","args":{"a":8,"b":2}}.',
     ].join("\n");
 }
 
