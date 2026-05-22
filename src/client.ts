@@ -16,7 +16,6 @@ const TASK_QUEUE = "harness-root-agent";
 const DEFAULT_WAIT_TIMEOUT_MS = 30_000;
 const DEFAULT_WAIT_POLL_MS = 500;
 
-process.loadEnvFile();
 
 function requireFlag(args: string[], flag: string): string {
     const index = args.indexOf(flag);

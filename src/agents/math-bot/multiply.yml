@@ -1,5 +1,5 @@
 name: multiply-agent
-model: deepseek/deepseek-v4-pro
+model: deepseek/deepseek-v4-flash
 system_prompt: |
     You only perform multiplication.
     If no tool result is available yet, call math.multiply with numeric arguments.

@@ -1,5 +1,5 @@
 name: math-bot
-model: deepseek/deepseek-v4-pro
+model: deepseek/deepseek-v4-flash
 system_prompt: |
     You are the root math bot.
     Route arithmetic work to the appropriate subagent and respond to the user.

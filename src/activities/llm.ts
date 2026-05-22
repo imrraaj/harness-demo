@@ -1,6 +1,7 @@
-import { generateText, Output } from "ai";
+import { generateText } from "ai";
 import { z } from "zod";
 import type { LlmTurnInput, LlmTurnResult } from "../domain/types";
+import { getModel } from "../llm/provider";
 import {
     conversationToPrompt,
     extractLastConversationItem,
@@ -9,18 +10,35 @@ import {
     listSubagentNames,
 } from "../utils/conversation";
 
-async function createOpenRouterModel(modelName: string) {
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) {
-        throw new Error("OPENROUTER_API_KEY is required for invokeLlmTurn");
+type AgentOutputKind = "root" | "subagent";
+
+function fallbackJsonFor(kind: AgentOutputKind): string {
+    if (kind === "root") {
+        return JSON.stringify({
+            type: "assistant_message",
+            content: "I could not produce a valid structured response. Please try again.",
+        });
     }
 
-    const providerModule = (await import("@openrouter/ai-sdk-provider")) as {
-        createOpenRouter: (options: { apiKey: string }) => (model: string) => unknown;
-    };
+    return JSON.stringify({
+        type: "assistant_message",
+        content: "I could not produce a valid structured response.",
+    });
+}
 
-    const openrouter = providerModule.createOpenRouter({ apiKey });
-    return openrouter(modelName) as any;
+function extractJsonObject(text: string): string | null {
+    const fencedMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fencedMatch?.[1]) {
+        return fencedMatch[1].trim();
+    }
+
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+        return text.slice(start, end + 1);
+    }
+
+    return null;
 }
 
 function buildSystemPrompt(input: LlmTurnInput): string {
@@ -36,6 +54,9 @@ function buildSystemPrompt(input: LlmTurnInput): string {
         `Available subagents: ${subagentNames.length > 0 ? subagentNames.join(", ") : "none"}`,
         "When a tool result is present, use it to finish with assistant_message.",
         "Do not invent tool names or subagent names.",
+        "Return raw JSON only. Do not wrap it in markdown. Do not output prose before or after the JSON.",
+        'Root JSON examples: {"type":"delegate_to_subagent","subagentName":"addition-agent","task":"2 + 3"} or {"type":"assistant_message","content":"5"}.',
+        'Subagent JSON examples: {"type":"tool_call","toolName":"math.add","args":{"a":2,"b":3}} or {"type":"assistant_message","content":"5"}.',
     ].join("\n");
 }
 
@@ -71,6 +92,12 @@ const subagentSchema = z.discriminatedUnion("type", [
     }),
 ]);
 
+function parseModelJsonResponse(kind: AgentOutputKind, text: string): unknown {
+    const trimmed = text.trim();
+    const jsonText = !trimmed || trimmed === "." ? fallbackJsonFor(kind) : extractJsonObject(trimmed) ?? trimmed;
+    return JSON.parse(jsonText);
+}
+
 export async function invokeLlmTurn(input: LlmTurnInput): Promise<LlmTurnResult> {
     const lastItem = extractLastConversationItem(input.conversation);
 
@@ -81,7 +108,7 @@ export async function invokeLlmTurn(input: LlmTurnInput): Promise<LlmTurnResult>
         };
     }
 
-    const model = await createOpenRouterModel(input.agent.model);
+    const model = getModel(input.agent.model);
     const prompt = [
         `Task override: ${input.task ?? "none"}`,
         "Conversation:",
@@ -92,26 +119,20 @@ export async function invokeLlmTurn(input: LlmTurnInput): Promise<LlmTurnResult>
     if (input.agent.subagents.length > 0) {
         const result = await generateText({
             model,
-            output: Output.object({
-                schema: rootAgentSchema,
-                name: "root_agent_action",
-            }),
             system: buildSystemPrompt(input),
             prompt,
+            temperature: 0,
         });
 
-        return result.output as LlmTurnResult;
+        return rootAgentSchema.parse(parseModelJsonResponse("root", result.text)) as LlmTurnResult;
     }
 
     const result = await generateText({
         model,
-        output: Output.object({
-            schema: subagentSchema,
-            name: "subagent_action",
-        }),
         system: buildSystemPrompt(input),
         prompt,
+        temperature: 0,
     });
 
-    return result.output as LlmTurnResult;
+    return subagentSchema.parse(parseModelJsonResponse("subagent", result.text)) as LlmTurnResult;
 }

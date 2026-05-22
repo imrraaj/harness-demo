@@ -1,4 +1,5 @@
 import { YAML } from "bun";
+import fs from "node:fs/promises";
 import path from "path";
 import type { AgentConfigFile, AgentDefinition, AllowedToolRule, McpServerConfig } from "../domain/types";
 
@@ -110,7 +111,12 @@ async function resolveAgentFilePath(agentPath: string): Promise<string> {
         return path.resolve(agentPath);
     }
 
-    return path.resolve(agentPath, "root.yml");
+    const rootYmlPath = path.resolve(agentPath, "root.yml");
+    if (await Bun.file(rootYmlPath).exists()) {
+        return rootYmlPath;
+    }
+
+    return path.resolve(agentPath, "root.yaml");
 }
 
 async function loadAgentFromFile(filePath: string, visited: Set<string>): Promise<AgentDefinition> {
@@ -144,4 +150,26 @@ async function loadAgentFromFile(filePath: string, visited: Set<string>): Promis
 export async function loadAgentDefinition(agentPath: string): Promise<AgentDefinition> {
     const rootFilePath = await resolveAgentFilePath(agentPath);
     return loadAgentFromFile(rootFilePath, new Set<string>());
+}
+
+export async function loadAgentDefinitionsFromDirectory(agentsPath: string): Promise<AgentDefinition[]> {
+    const resolvedAgentsPath = path.resolve(agentsPath);
+    const entries = await fs.readdir(resolvedAgentsPath, { withFileTypes: true });
+    const rootAgentPaths: string[] = [];
+
+    for (const entry of entries) {
+        if (!entry.isDirectory()) {
+            continue;
+        }
+
+        const agentDirectory = path.join(resolvedAgentsPath, entry.name);
+        const rootYmlPath = path.join(agentDirectory, "root.yml");
+        const rootYamlPath = path.join(agentDirectory, "root.yaml");
+
+        if ((await Bun.file(rootYmlPath).exists()) || (await Bun.file(rootYamlPath).exists())) {
+            rootAgentPaths.push(agentDirectory);
+        }
+    }
+
+    return Promise.all(rootAgentPaths.sort().map((agentPath) => loadAgentDefinition(agentPath)));
 }

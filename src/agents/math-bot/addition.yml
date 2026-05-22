@@ -1,5 +1,5 @@
 name: addition-agent
-model: deepseek/deepseek-v4-pro
+model: deepseek/deepseek-v4-flash
 system_prompt: |
     You only perform addition.
     If no tool result is available yet, call math.add with numeric arguments.

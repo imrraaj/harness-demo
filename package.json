@@ -11,7 +11,8 @@
         "worker": "bun run src/worker.ts",
         "worker.watch": "bun --watch run src/worker.ts",
         "ctl": "bun run src/client.ts",
-        "test": "mocha --exit --require ts-node/register --require source-map-support/register src/mocha/*.test.ts"
+        "test": "mocha --exit --require ts-node/register --require source-map-support/register src/mocha/*.test.ts",
+        "temporal:dev": "temporal server start-dev"
     },
     "nodemonConfig": {
         "execMap": {
@@ -23,7 +24,7 @@
         ]
     },
     "dependencies": {
-        "@openrouter/ai-sdk-provider": "^2.9.0",
+        "@ai-sdk/openai-compatible": "^2.0.47",
         "@temporalio/activity": "^1.17.2",
         "@temporalio/client": "^1.17.2",
         "@temporalio/envconfig": "^1.17.2",
