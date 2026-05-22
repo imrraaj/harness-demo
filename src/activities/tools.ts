@@ -13,6 +13,9 @@ export async function subtractNumbers(input: ArithmeticToolInput): Promise<numbe
 }
 
 export async function divideNumbers(input: ArithmeticToolInput): Promise<number> {
+    if (input.b === 0) {
+        throw new Error("Division by zero");
+    }
     return input.a / input.b;
 }
 

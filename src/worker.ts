@@ -9,7 +9,6 @@ import { agentWorkflow } from "./workflows";
 
 const TASK_QUEUE = "harness-root-agent";
 
-
 async function bootstrapAgentWorkflows(): Promise<void> {
     const agentsPath = process.env.HARNESS_AGENTS_PATH ?? "./src/agents";
     const namespace = process.env.TEMPORAL_NAMESPACE ?? "default";

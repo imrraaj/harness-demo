@@ -161,12 +161,12 @@ function appendAgentResultIfReady(state: SessionState): boolean {
 }
 
 async function processAgentTask(state: AgentState, task: AgentTask): Promise<string> {
-  let localConversation = task.conversation.slice();
+    let localConversation = task.conversation.slice();
 
-  for (let step = 0; step < 20; step += 1) {
-    const llmResult = await invokeLlmTurn({
-      agent: state.agent,
-      conversation: localConversation,
+    for (let step = 0; step < 20; step += 1) {
+        const llmResult = await invokeLlmTurn({
+            agent: state.agent,
+            conversation: localConversation,
             task: task.task,
         });
 
@@ -236,10 +236,10 @@ async function processAgentTask(state: AgentState, task: AgentTask): Promise<str
             toolName: toolResult.toolName,
             content: JSON.stringify(toolResult.output),
             timestamp: now(),
-    });
-  }
+        });
+    }
 
-  return 'Agent stopped after reaching the maximum turn limit.';
+    return "Agent stopped after reaching the maximum turn limit.";
 }
 
 export async function agentWorkflow(input: AgentWorkflowInput): Promise<void> {
@@ -265,9 +265,9 @@ export async function agentWorkflow(input: AgentWorkflowInput): Promise<void> {
         waitingForTaskId: state.waitingForTaskId,
     }));
 
-  while (!workflowInfo().continueAsNewSuggested) {
-    await condition(() => state.queue.length > 0);
-    const task = state.queue.shift();
+    while (!workflowInfo().continueAsNewSuggested) {
+        await condition(() => state.queue.length > 0);
+        const task = state.queue.shift();
         if (!task) {
             continue;
         }
@@ -348,7 +348,7 @@ export async function sessionWorkflow(input: SessionWorkflowInput): Promise<void
             continue;
         }
 
-        if (state.needsTurn) {
+        if (state.needsTurn && !state.pendingAgentTaskId) {
             await dispatchRootAgentTask(state);
             continue;
         }

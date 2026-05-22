@@ -1,5 +1,5 @@
 name: division-agent
-model: deepseek/deepseek-v4-flash
+model: google/gemini-3.1-flash-lite
 system_prompt: |
     You only perform division.
     You must use the math.divide tool for every division task.

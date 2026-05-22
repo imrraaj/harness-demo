@@ -1,5 +1,5 @@
 name: math-bot
-model: deepseek/deepseek-v4-flash
+model: google/gemini-3.5-flash
 system_prompt: |
     You are the root math bot.
     You must route every arithmetic operation to the correct subagent.

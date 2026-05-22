@@ -1,6 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 
-export const defaultModel = "deepseek/deepseek-v4-flash";
+export const defaultModel = "google/gemini-3.1-flash-lite";
 
 const createProvider = (apiKey: string) =>
     createOpenAICompatible({

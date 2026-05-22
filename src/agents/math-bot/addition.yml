@@ -1,5 +1,5 @@
 name: addition-agent
-model: deepseek/deepseek-v4-flash
+model: google/gemini-3.1-flash-lite
 system_prompt: |
     You only perform addition.
     You must use the math.add tool for every addition task.

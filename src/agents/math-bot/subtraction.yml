@@ -1,5 +1,5 @@
 name: subtraction-agent
-model: deepseek/deepseek-v4-flash
+model: google/gemini-3.1-flash-lite
 system_prompt: |
     You only perform subtraction.
     You must use the math.subtract tool for every subtraction task.
